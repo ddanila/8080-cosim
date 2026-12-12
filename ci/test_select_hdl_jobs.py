@@ -90,9 +90,9 @@ class SelectorTest(unittest.TestCase):
             {"fdc", "boot"},
         )
 
-    def test_generated_video_document_selects_its_guard(self) -> None:
+    def test_serial_check_selects_only_subsystems(self) -> None:
         self.assertEqual(
-            self.selected("docs/video-physical-probes.md"), {"subsystems"}
+            self.selected("scripts/report_serial_handoff.py"), {"subsystems"}
         )
 
     def test_non_hdl_host_guard_does_not_start_hdl_lanes(self) -> None:

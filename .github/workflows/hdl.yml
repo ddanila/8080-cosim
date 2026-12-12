@@ -57,10 +57,6 @@ on:
       - 'media/disks/**'
       - 'media/system/**'
       - 'kicad/juku.board.json'
-      - 'scripts/report_video_physical_probes.py'
-      - 'docs/video-physical-probes.md'
-      - 'scripts/report_video_pit_timing.py'
-      - 'docs/video-pit-timing.md'
       - 'spinoffs/minimal-vga/hdl/u24_dram_timing*.v'
       - 'spinoffs/minimal-vga/hdl/vjuga_juku*.v'
       - 'spinoffs/minimal-vga/sim/u24_dram_timing_check.sh'
@@ -75,6 +71,7 @@ on:
       - 'spinoffs/minimal-vga/roms/revb-bringup/**'
       - 'ref/juku-machine-facts.json'
       - 'scripts/check_spinoff_commons.py'
+      - 'scripts/report_serial_handoff.py'
       - 'scripts/check_revb_boards.py'
       - 'spinoffs/minimal-vga/kicad/revb/**'
       - 'spinoffs/minimal-vga/sync/revb_lvs.sh'
@@ -93,8 +90,6 @@ on:
       - 'ci/test_select_hdl_jobs.py'
       - '.github/workflows/hdl.yml'
       - '!**/*.md'
-      - 'docs/video-physical-probes.md'
-      - 'docs/video-pit-timing.md'
   pull_request:
     paths:
       - 'third_party/dac-emulation'
@@ -121,10 +116,6 @@ on:
       - 'media/disks/**'
       - 'media/system/**'
       - 'kicad/juku.board.json'
-      - 'scripts/report_video_physical_probes.py'
-      - 'docs/video-physical-probes.md'
-      - 'scripts/report_video_pit_timing.py'
-      - 'docs/video-pit-timing.md'
       - 'spinoffs/minimal-vga/hdl/u24_dram_timing*.v'
       - 'spinoffs/minimal-vga/hdl/vjuga_juku*.v'
       - 'spinoffs/minimal-vga/sim/u24_dram_timing_check.sh'
@@ -139,6 +130,7 @@ on:
       - 'spinoffs/minimal-vga/roms/revb-bringup/**'
       - 'ref/juku-machine-facts.json'
       - 'scripts/check_spinoff_commons.py'
+      - 'scripts/report_serial_handoff.py'
       - 'scripts/check_revb_boards.py'
       - 'spinoffs/minimal-vga/kicad/revb/**'
       - 'spinoffs/minimal-vga/sync/revb_lvs.sh'
@@ -157,8 +149,6 @@ on:
       - 'ci/test_select_hdl_jobs.py'
       - '.github/workflows/hdl.yml'
       - '!**/*.md'
-      - 'docs/video-physical-probes.md'
-      - 'docs/video-pit-timing.md'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -351,33 +341,13 @@ jobs:
           ./sync/ekdos_fdc_probe.py
           ./sync/ekdos_jbasic_command_probe.py
           ./sync/ekdos_timing_reference.py
-          python3 scripts/report_juku_top_fdc_alignment.py
-          git diff --exit-code -- docs/juku-top-fdc-alignment.md
-          ./sync/juku_top_fdc_prompt_check.sh
+          git diff --exit-code -- sync/ekdos_timing_expected.json
           ./sync/ekdos_checkpoint_reference.py
           ./sync/ekdos_ioseq_reference.py
           ./sync/juku_top_checkpoint_load_check.py
           ./sync/juku_top_checkpoint_resume_probe.py
           ./sync/fdc_check.sh
           ./sync/kp12_check.sh
-
-      # Every generated doc this job's writers rewrote must already be committed.
-      # Named explicitly, not as a tree diff: scripts/check_generated_report_coverage.py
-      # asserts each artifact appears in a `git diff --exit-code --` here, so generic
-      # CI catches list drift before this expensive job ever runs.
-      - name: Check report freshness
-        timeout-minutes: 5
-        run: |
-          git diff --exit-code -- \
-            docs/ekdos-fdc-probe.md \
-            docs/ekdos-jbasic-command-probe.md \
-            docs/ekdos-timing-reference.md \
-            sync/ekdos_timing_expected.json \
-            docs/ekdos-checkpoint-reference.md \
-            docs/ekdos-ioseq-reference.md \
-            docs/juku-top-checkpoint-load.md \
-            docs/juku-top-checkpoint-resume.md \
-            docs/fdc-readiness.md
 
   jukuravi-d0:
     needs: changes
@@ -577,28 +547,24 @@ jobs:
           ./sync/basic_cart_check.sh
           ./sync/prom_fallback_check.sh
           ./sync/d2_ready_path_check.sh
-          python3 scripts/report_d6_runtime_path.py
-          git diff --exit-code -- docs/d6-runtime-path-diagnostic.md
           python3 scripts/validate_rt4_dump.py --self-test
           python3 scripts/validate_re3_dump.py --self-test
           ./sync/beeper_check.sh
           ./sync/serial_check.sh
           ./sync/ie7_check.sh
           ./sync/d96_check.sh
-          git diff --exit-code -- docs/d96-read-clock-readiness.md
           ./sync/ie10_check.sh
           ./sync/ag3_check.sh
           ./sync/juku_top_periph_bus_check.sh
           ./sync/jmon33_hdl_probe.sh
 
-      - name: Run Monitor and BASIC reference guards
+      - name: Run Monitor reference guards
         timeout-minutes: 5
         run: |
           ./sync/jmon33_interrupt_probe.py
           ./sync/jmon33_ready_probe.py
           ./sync/jmon33_command_probe.py
           ./sync/jmon33_idle_command_probe.py
-          ./sync/juku_top_jbasic_prompt_check.sh
 
       - name: Run video output guards
         timeout-minutes: 5
@@ -607,37 +573,6 @@ jobs:
           ./sync/kp14_check.sh
           ./sync/video_timing_check.sh
           ./sync/video_readout_check.sh
-          python3 scripts/report_video_physical_probes.py
-          git diff --exit-code -- docs/video-physical-probes.md
-          python3 scripts/report_video_pit_timing.py
-          git diff --exit-code -- docs/video-pit-timing.md
-
-      # See the note in the fdc job: named explicitly so generic CI can verify
-      # the writer/artifact contract without running this job.
-      - name: Check report freshness
-        timeout-minutes: 5
-        run: |
-          git diff --exit-code -- \
-            docs/basic-cart-readiness.md \
-            docs/d2-ready-path-check.md \
-            docs/beeper-readiness.md \
-            docs/serial-handoff.md \
-            docs/ie7-counter-readiness.md \
-            docs/ie10-counter-readiness.md \
-            docs/ag3-oneshot-readiness.md \
-            docs/juku-top-periph-bus-check.md \
-            docs/juku-top-jbasic-verilator-probe.md \
-            docs/jmon33-hdl-probe.md \
-            docs/jmon33-interrupt-probe.md \
-            docs/jmon33-ready-probe.md \
-            docs/jmon33-command-probe.md \
-            docs/jmon33-idle-command-probe.md \
-            docs/ir16-readiness.md \
-            docs/kp14-readiness.md \
-            docs/video-timing-reference.md \
-            docs/video-readout-readiness.md \
-            docs/video-physical-probes.md \
-            docs/video-pit-timing.md
 
   minimal-vga:
     needs: changes

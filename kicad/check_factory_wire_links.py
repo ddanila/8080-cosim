@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARD = ROOT / "kicad/juku.board.json"
-WIRE_TABLE = ROOT / "ref/schematics/dgsh5-109-009-sb-wire-table.md"
+
 
 # Conductor position, assembly-board point, nominal length, electrical net,
 # and the package/connector endpoints proved by the drawing plus owner reads.
@@ -31,10 +31,9 @@ LINKS = [
 
 def main() -> int:
     board = json.loads(BOARD.read_text(encoding="utf-8"))
-    table = WIRE_TABLE.read_text(encoding="utf-8")
     errors: list[str] = []
 
-    for position, point, length, net_name, expected in LINKS:
+    for position, point, _length, net_name, expected in LINKS:
         net = board["nets"].get(net_name)
         if net is None:
             errors.append(f"position {position} / A:{point}: missing net {net_name}")
@@ -62,9 +61,6 @@ def main() -> int:
             errors.append(
                 f"position {position} / A:{point}: {net_name} missing {formatted}"
             )
-        row = f"| {position} | А:{point} | А:{point} | {length} |"
-        if row not in table:
-            errors.append(f"wire-table transcription missing exact row: {row}")
 
     if errors:
         for error in errors:

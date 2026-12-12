@@ -7,7 +7,7 @@ command -v iverilog >/dev/null || { echo "iverilog not found"; exit 2; }
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 
 echo "== HDL D57 SOUND channel check =="
-iverilog -g2012 -o "$TMP/beeper_path_tb" hdl/vendor/vm80a.v hdl/devices.v hdl/sim/beeper_path_tb.v
+iverilog -g2012 -s beeper_path_tb -o "$TMP/beeper_path_tb" hdl/vendor/vm80a.v hdl/devices.v hdl/sim/beeper_path_tb.v
 out=$(vvp "$TMP/beeper_path_tb")
 echo "$out"
 if ! printf '%s\n' "$out" | grep -q "BEEPER-PATH: PASS"; then

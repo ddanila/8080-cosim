@@ -1,27 +1,24 @@
 name: CI (cosim checkpoint — Linux + macOS)
 
 # The test supplies its own ROM and reads only the compiled cosim sources.
-# Keep both platforms on input changes and a weekly runner/toolchain sentinel.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '43 4 * * 1'
   push:
     paths:
       - 'third_party/dac-emulation'
       - '.gitmodules'
       - 'cosim/**'
       - 'tests/cosim_watch_checkpoint_test.py'
-      - 'ci/**'
-      - '.github/**'
+      - '.github/workflows/checkpoint.yml'
+      - '!**/*.md'
   pull_request:
     paths:
       - 'third_party/dac-emulation'
       - '.gitmodules'
       - 'cosim/**'
       - 'tests/cosim_watch_checkpoint_test.py'
-      - 'ci/**'
-      - '.github/**'
+      - '.github/workflows/checkpoint.yml'
+      - '!**/*.md'
 
 permissions:
   contents: read

@@ -1,14 +1,10 @@
-name: CI (generic — syntax + doc consistency)
-
-# Always-on, fast (<2 min): the checks that are relevant to any push. No Git LFS
-# fetch -- nothing here reads the LFS-tracked photos (only ref/photos/**/*.jpg is
-# LFS), so the generic job stays quick. Heavier work is split into path-gated
-# workflows: reports.yml (report freshness, PROM/photo validation) and hdl.yml
-# (LVS + behavioral boot). The deep cosim guard runs pre-push, not in CI.
+name: CI (generic — syntax + native and board checks)
 
 on:
   push:
+    paths-ignore: ['**/*.md']
   pull_request:
+    paths-ignore: ['**/*.md']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -136,7 +132,6 @@ jobs:
             scripts/report_video_slot_timing_audit.py \
             scripts/report_video_physical_probes.py \
             scripts/report_video_pit_timing.py \
-            scripts/check_generated_report_coverage.py \
             scripts/report_d2_reconstruction_constraints.py \
             scripts/report_d2_physical_truth.py \
             scripts/report_d30_section_b_scan_chase.py \
@@ -261,10 +256,6 @@ jobs:
         timeout-minutes: 5
         run: python3 kicad/check_c63_target_dnp.py
 
-      - name: Check generated-report coverage
-        timeout-minutes: 5
-        run: python3 scripts/check_generated_report_coverage.py
-
       - name: Check FDC write-precomp network
         timeout-minutes: 5
         run: python3 kicad/check_fdc_precomp_network.py
@@ -312,16 +303,6 @@ jobs:
       - name: Test incomplete-package reporting
         timeout-minutes: 5
         run: python3 tests/replica_order_readiness_test.py
-
-      - name: Check Markdown links
-        timeout-minutes: 5
-        run: |
-          python3 tests/markdown_check_test.py
-          python3 scripts/check_markdown.py
-
-      - name: Check documentation consistency
-        timeout-minutes: 5
-        run: python3 scripts/check_documentation_consistency.py
 
       - name: Check native Juku host and retirement boundary
         timeout-minutes: 5

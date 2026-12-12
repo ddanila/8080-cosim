@@ -5,13 +5,9 @@ The canonical development branch for this repository is `master`.
 - Work directly on `master` and push coherent progress to the user's fork at
   `origin/master`. Feature branches and pull requests are outside this
   repository's normal workflow.
-- Keep generated evidence reports and their authoritative source changes in the
-  same commit so a remote checkout remains reproducible.
-- Run the checks appropriate to the touched area before each push. At minimum,
-  use `git diff --check`; connectivity changes also require `sync/check.sh`, and
-  documentation/report changes require
-  `python3 scripts/check_markdown.py` and
-  `python3 scripts/check_documentation_consistency.py`.
+- Run `git diff --check` and the checks for the affected code. For connectivity
+  changes, run `sync/check.sh`. Refresh reports locally when the underlying
+  evidence changes. Markdown checks are optional.
 
 ## HDL CI coverage contract
 
@@ -31,7 +27,7 @@ test:
   manifest, exist in the checkout, and select their owning lane.
 - `ci/test_select_hdl_jobs.py` covers isolated, multi-area, unknown, control,
   documentation, and forced-full decisions.
-- scheduled and tag runs force all hosted lanes; nightly lanes are skipped
+- scheduled and tag runs force all hosted lanes; weekly lanes are skipped
   only when the latest successful scheduled run checked the current SHA.
 - `workflow_dispatch` defaults to `full`; `changed` evaluates the latest commit
   (`HEAD^..HEAD`) and is available for selector diagnostics.

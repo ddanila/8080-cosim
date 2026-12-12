@@ -2,6 +2,7 @@
 """Generate the serial-port handoff report."""
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -63,7 +64,7 @@ def table_row(values: list[object]) -> str:
     return "| " + " | ".join(str(value).replace("|", "/") for value in values) + " |"
 
 
-def check_rows(board: dict) -> list[list[object]]:
+def check_rows(board: dict, *, include_measurements: bool = True) -> list[list[object]]:
     checks: list[tuple[str, bool, str]] = []
     checks.append(
         ("D11 is the board USART", chip_type(board, "D11") == "USART8251", "board JSON")
@@ -264,17 +265,18 @@ def check_rows(board: dict) -> list[list[object]]:
         checks.append(
             (f"{net_name} reaches X3.{pin}", has_node(board, net_name, ref, pin), f"`{net_name}`")
         )
-    checks.append(
-        (
-            "X3.7 is signal ground on CS00015",
-            marker(
-                "docs/owner-measured-facts.md",
-                "`X3.7` is signal ground on Arvutimuuseum machine `CS00015`.",
+    if include_measurements:
+        checks.append(
+            (
+                "X3.7 is signal ground on CS00015",
+                marker(
+                    "docs/owner-measured-facts.md",
+                    "`X3.7` is signal ground on Arvutimuuseum machine `CS00015`.",
+                    "owner continuity, 2026-08-01",
+                ),
                 "owner continuity, 2026-08-01",
-            ),
-            "owner continuity, 2026-08-01",
+            )
         )
-    )
     checks.append(
         (
             "Factory wire W20 closes D3.10 to the S_TTL connector island",
@@ -323,8 +325,18 @@ def all_pass(rows: list[list[object]]) -> bool:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true",
+                        help="Check board and source without reading or writing reports")
+    args = parser.parse_args()
     board = load_board()
-    rows = check_rows(board)
+    rows = check_rows(board, include_measurements=not args.check)
+    if args.check:
+        for name, result, evidence in rows:
+            if result == "FAIL":
+                print(f"FAIL: {name} ({evidence})")
+        return 0 if all_pass(rows) else 1
+
     status = (
         "SERIAL CORE GUARDED / PHYSICAL LEVELS PENDING"
         if all_pass(rows)

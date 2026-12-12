@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Selected report writers follow reports.yml and hdl.yml dependency groups.
+# Regenerate selected reports locally.
 # This is not an exhaustive report or runtime verification suite.
 set -euo pipefail
 
@@ -31,7 +31,7 @@ run() {
   "$@"
 }
 
-# Fast report generators, in reports.yml dependency order. Intentional repeats
+# Fast report generators, in dependency order. Intentional repeats
 # preserve the video-slot and owner-shortlist upstream regeneration groups.
 run python3 scripts/report_factory_modification_disposition.py
 run python3 scripts/report_unmodeled_footprint_inventory.py

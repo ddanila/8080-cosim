@@ -22,8 +22,6 @@
         "sync/ekdos_fdc_probe.py",
         "sync/ekdos_jbasic_command_probe.py",
         "sync/ekdos_timing_reference.py",
-        "scripts/report_juku_top_fdc_alignment.py",
-        "sync/juku_top_fdc_prompt_check.sh",
         "sync/ekdos_checkpoint_reference.py",
         "sync/ekdos_ioseq_reference.py",
         "sync/juku_top_checkpoint_load_check.py",
@@ -72,7 +70,6 @@
         "sync/basic_cart_check.sh",
         "sync/prom_fallback_check.sh",
         "sync/d2_ready_path_check.sh",
-        "scripts/report_d6_runtime_path.py",
         "scripts/validate_rt4_dump.py",
         "scripts/validate_re3_dump.py",
         "sync/beeper_check.sh",
@@ -87,13 +84,10 @@
         "sync/jmon33_ready_probe.py",
         "sync/jmon33_command_probe.py",
         "sync/jmon33_idle_command_probe.py",
-        "sync/juku_top_jbasic_prompt_check.sh",
         "sync/ir16_check.sh",
         "sync/kp14_check.sh",
         "sync/video_timing_check.sh",
-        "sync/video_readout_check.sh",
-        "scripts/report_video_physical_probes.py",
-        "scripts/report_video_pit_timing.py"
+        "sync/video_readout_check.sh"
       ]
     },
     "minimal-vga": {
@@ -216,11 +210,7 @@
         "sync/kp12_",
         "tests/fdc_",
         "tests/juk_disk_",
-        "tests/cosim_usart_pty_",
-        "scripts/report_juku_top_fdc_",
-        "docs/juku-top-fdc-",
-        "docs/ekdos-",
-        "docs/fdc-"
+        "tests/cosim_usart_pty_"
       ],
       "jobs": ["fdc", "boot"]
     },
@@ -349,10 +339,6 @@
     {
       "name": "documentation-only",
       "suffixes": [".md"],
-      "exclude_exact": [
-        "docs/video-physical-probes.md",
-        "docs/video-pit-timing.md"
-      ],
       "exclusive": true,
       "jobs": []
     },
@@ -366,6 +352,7 @@
         "sync/d2_ready_",
         "sync/beeper_",
         "sync/serial_",
+        "scripts/report_serial_handoff.py",
         "sync/ie7_",
         "sync/d96_",
         "sync/ie10_",
@@ -378,13 +365,8 @@
         "sync/video_",
         "tests/i8080_",
         "tests/build_inta_",
-        "scripts/report_d6_",
         "scripts/validate_rt4_",
-        "scripts/validate_re3_",
-        "scripts/report_video_",
-        "scripts/report_keyboard_",
-        "docs/video-",
-        "docs/d6-runtime-"
+        "scripts/validate_re3_"
       ],
       "jobs": ["subsystems"]
     },

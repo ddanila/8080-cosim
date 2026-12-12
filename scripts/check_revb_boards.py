@@ -15,7 +15,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REVB = ROOT / "spinoffs/minimal-vga/kicad/revb"
 HDL = ROOT / "spinoffs/minimal-vga/hdl/revb"
-CONTRACT = ROOT / "spinoffs/minimal-vga/docs/rev-b-bus-contract.md"
 
 # single-driver signal classes -> the one card allowed to drive them
 SOLE_DRIVER = {"cpu_out": "cpu", "reset": "backplane", "frame": "video"}
@@ -44,11 +43,9 @@ def main() -> int:
         if s not in classes:
             fail.append(f"pinout signal {s!r} has no class")
 
-    # 2) rev-B-specific signals must appear in the bus-contract doc
-    doc = CONTRACT.read_text()
     for s in ("FRAME_TICK", "MODE0", "MODE1", "WAIT_N", "IRQ_A", "IRQ_B", "BUSAK_N"):
-        if s not in doc:
-            fail.append(f"bus contract doc omits signal {s}")
+        if s not in all_sigs:
+            fail.append(f"pinout omits signal {s}")
 
     # collect who drives what (hard drivers only; not default pulls)
     drivers: dict[str, list[str]] = {}

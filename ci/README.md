@@ -1,50 +1,26 @@
-# Hosted CI budgets
+# Hosted CI
 
-Actions jobs have a hard deadline of at most ten minutes; shell steps are
-capped at five minutes except the Rev B TTL boot, capped at eight minutes. Timeouts fail the check: they are never converted into
-passes. The always-on generic workflow validates these limits and the HDL
-entrypoint manifest, with regression tests for both contracts.
+Jobs have a ten-minute limit. Shell steps get five minutes, except the Rev B
+TTL boot, which gets eight. Superseded runs are cancelled.
 
-The target is under five minutes per check. A lane containing several checks
-may use up to ten minutes including checkout and tool installation. Path-based
-selection and cancellation of superseded runs still apply. Scheduled and
-manual `full` HDL runs mean **all bounded CI lanes**, not every local test.
-The HDL schedule is daily at 03:23 UTC. It skips the lanes when the latest
-successful scheduled run already checked the exact current commit; manual
-`full` dispatch still selects all lanes. Manual `changed` compares `HEAD^`
-with `HEAD`, and an unavailable change set selects all lanes.
+| Workflow | When it runs | What it checks |
+| --- | --- | --- |
+| Generic | Pushes and PRs with non-Markdown changes | Syntax, CI configuration, Linux host, disassembly and board connectivity |
+| HDL | Relevant changes, tags, Mondays at 03:23 UTC or manual dispatch | Selected simulation, boot and connectivity checks |
+| Checkpoint | Cosim, emulator, test or checkpoint workflow changes, or manual dispatch | Watched writes on Linux and macOS with a self-contained ROM |
+| Reference data | Relevant changes or manual dispatch | PROM captures, photos, checksums, waveform data, firmware and BOM exports |
+| Windows host | Host, packaging or bundled guide changes on master or PRs, or manual dispatch | Reproducible PE packages and Windows Server 2022 runtime |
+| Smoke kit | Simulator, host or container changes on master, or manual dispatch | Publishes the downstream simulator container |
 
-The watched-write checkpoint test has its own workflow. Changes to `cosim/`,
-its test, CI helpers, or workflow configuration run the same Linux/macOS
-matrix; a weekly schedule and manual dispatch also exercise runner updates.
-It supplies its own ROM, so reference-image changes and documentation outside
-the watched directories skip those two jobs. Changes under `cosim/`, `ci/`,
-or `.github/` trigger the matrix even when they only edit Markdown. Its checkout
-includes only the cosim sources and test.
+The [workflows](../.github/workflows) define the exact paths. Markdown reports
+are for local review. Use `scripts/regen_all.sh` to refresh them as needed.
+The Windows guide ships in the bundle, so changing it still triggers packaging.
+Windows releases run only on master outside PRs.
 
-Generic CI retains Markdown links and release-status consistency on every
-push. The consistency check also runs the automatic-completion freshness
-audit, so a second invocation is unnecessary. Local links must stay within
-the repository: references to sibling projects use source URLs so a developer's
-extra checkouts cannot conceal failures on hosted runners.
-
-## Workflow scope
-
-| Workflow | Trigger and coverage |
-| --- | --- |
-| Generic | Every push and pull request; syntax, Markdown, evidence consistency, native Linux host, disassembly and board guards |
-| HDL | Relevant source/input changes, tag pushes, daily schedule and manual dispatch; `hdl-ci.json` selects lanes after the workflow is triggered |
-| Checkpoint | Relevant inputs, weekly Monday 04:43 UTC schedule and manual dispatch; watched-write checkpoint test on Linux and macOS |
-| Reports | Listed generator/input changes and manual dispatch; generated-report freshness, PROM captures and photo evidence |
-| Windows host | Listed host, packaging and guide changes on pushes to `master` or pull requests, plus manual dispatch; reproducible PE/package checks and Windows Server 2022 runtime checks; public release only for non-PR runs on `master` |
-| Smoke kit | Listed simulator/host/container inputs on `master`, or manual dispatch; publishes the downstream simulator container |
-
-Exact path filters and assertions are in [the workflows](../.github/workflows).
-Within an invoked HDL workflow, unknown paths select all lanes; paths excluded
-by the workflow trigger do not reach that selector. Tag pushes force all lanes.
-The Windows runtime checks do not establish physical serial or Windows 95
-qualification. Report checks verify their listed artifacts; they do not amount
-to a semantic review of every document.
+For HDL, `ci/hdl-ci.json` maps changes to jobs. Unknown inputs, missing diffs,
+tags and manual `full` runs select all hosted jobs. Manual `changed` compares
+the last two commits. The weekly run skips a commit already covered by a
+successful scheduled run.
 
 ## Coverage kept local
 
